@@ -7,6 +7,7 @@ end
 
 local gridSystem = require("grid")
 local antSystem = require("ants")
+local controls = require("controls")
 -- the back ground stuff
 _G.backGroup = display.newGroup()
 local background = display.newRect(_G.backGroup, 0, 0, display.actualContentWidth, display.actualContentHeight)
@@ -18,7 +19,7 @@ home:setFillColor(0.3, 0, 0.1)
 home.type = "home"
 gridSystem.addToGrid(home)
 
-local food = {}
+_G.foodList = {}
 for i = 1, 4 do
     local pileLocation = {}
     pileLocation.x = math.random(0, display.contentWidth)
@@ -28,16 +29,19 @@ for i = 1, 4 do
         local randomAngle = math.random(1, 360)
         local foodX = pileLocation.x + randomDistance * math.sin(math.rad(randomAngle))
         local foodY = pileLocation.y + randomDistance * math.cos(math.rad(randomAngle))
-        food[#food + 1] = display.newCircle(_G.backGroup, foodX, foodY, 2)
-        food[#food]:setFillColor(0.8, 0.7, 0.5)
-        food[#food].type = "food"
-        gridSystem.addToGrid(food[#food])
+        _G.foodList[#_G.foodList + 1] = display.newCircle(_G.backGroup, foodX, foodY, 2)
+        _G.foodList[#_G.foodList]:setFillColor(0.8, 0.7, 0.5)
+        _G.foodList[#_G.foodList].type = "food"
+        gridSystem.addToGrid(_G.foodList[#_G.foodList])
     end
 end
 
-for i = 1, 400 do
+for i = 1, antSystem.settings.antCount do
     antSystem.createAnt(home)
 end
+
+-- create the control panel
+controls.create()
 
 local mouse = {
     x = 0,
@@ -45,13 +49,7 @@ local mouse = {
 }
 local tickCount = 0
 local update = function()
-    -- if the ant has food target
-    -- if it sees home the target should be home
-    -- else the target should be pheromone trail home
-    -- else if the ant sees food that does not have a carrier the target should be food
-    -- else if the ant can see it the target should be pheromone trail to the food
-    -- else the target should be a random direction
-    ----------
+    local s = antSystem.settings
     tickCount = tickCount + 1
     for i = 1, #antSystem.ants do
         -- if nothing else do random
@@ -95,49 +93,6 @@ local update = function()
                     antSystem.ants[i].target.rotation = antSystem.ants[i].rotation + 180
                     antSystem.ants[i].lastImportantDecisionTime = tickCount
                 elseif (pheromone and #pheromone > 0) then
-                    local head = antSystem.getHead(antSystem.ants[i])
-                    -- local farthest = pheromone[1]
-                    -- local farthestDistance = math.getDistance(farthest, head)
-                    -- local leftPheromone = {}
-                    -- local rightPheromone = {}
-                    -- for f = 1, #pheromone do
-                    --     if (pheromone[f].type == "pheromone_finding_food") then
-                    --         local distance = math.getDistance(pheromone[f], head)
-                    --         if (distance < farthestDistance) then
-                    --             farthest = pheromone[f]
-                    --             farthestDistance = distance
-                    --         end
-                    --         -- is the pheromone on the right or the left
-                    --         local pheromoneAngle = (math.deg(
-                    --             math.atan2(pheromone[f].y - antSystem.ants[i].y, pheromone[f].x - antSystem.ants[i].x)) +
-                    --                                    90) % 360
-                    --         -- p90, a0 is to the right and 
-                    --         local isToTheRight = math.abs(pheromoneAngle - antSystem.ants[i].rotation % 360 + 90) > 90
-                    --         if (isToTheRight) then
-                    --             rightPheromone[#rightPheromone + 1] = pheromone[f]
-                    --         else
-                    --             leftPheromone[#leftPheromone + 1] = pheromone[f]
-                    --         end
-                    --     end
-                    -- end
-                    -- -- choose a direction to follow
-                    -- local targetSide = rightPheromone
-                    -- if (#leftPheromone > #rightPheromone) then
-                    --     targetSide = leftPheromone
-                    -- end
-                    -- -- travel in the average direction of the pheromone group
-                    -- local thisAngle = (math.deg(math.atan2(pheromone[1].y - antSystem.ants[i].y,
-                    --     pheromone[1].x - antSystem.ants[i].x)) + 90)
-                    -- local averageAngle = thisAngle
-                    -- for f = 2, #pheromone do
-                    --     thisAngle = (math.deg(math.atan2(pheromone[f].y - antSystem.ants[i].y,
-                    --         pheromone[f].x - antSystem.ants[i].x)) + 90)
-                    --     local relitave = (thisAngle + 180 - ((averageAngle + 180) % 360 - 180)) % 360 - 180
-                    --     local thisAverage = relitave / f
-                    --     averageAngle = (averageAngle + thisAverage) % 360
-                    -- end
-                    -- local targetDirection = (math.deg(math.atan2(farthest.y - antSystem.ants[i].y,
-                    --     farthest.x - antSystem.ants[i].x)) + 90)
                     local oldest = pheromone[1]
                     for f = 2, #pheromone do
                         if (pheromone[f].createTime < oldest.createTime) then
@@ -153,7 +108,6 @@ local update = function()
                 end
             end
         else
-            -- look for food to carrie
             local food = antSystem.canSee(antSystem.ants[i], nil, "food")
             local canSeeFood = false
             if (food and food.carrier == nil) then
@@ -162,7 +116,6 @@ local update = function()
                     canSeeFood = true
                 end
             end
-            -- look for pheromone to fallow to the food
             local pheromone = antSystem.canSee(antSystem.ants[i], nil, "pheromone_finding_home", true)
             local canSeePheromone = false
             local targetDirection
@@ -178,7 +131,6 @@ local update = function()
                 targetDirection =
                     (math.deg(math.atan2(oldest.y - antSystem.ants[i].y, oldest.x - antSystem.ants[i].x)) + 90)
             end
-            -- pick up food it is not picked up or at home already
             if (canSeeFood) then
                 antSystem.ants[i].target.type = "location"
                 antSystem.ants[i].target.object = food
@@ -207,7 +159,6 @@ local update = function()
                 antSystem.ants[i].y = display.contentCenterY - display.actualContentHeight / 2
             end
         end
-        -- ants seek the target
         antSystem.moveTowardTarget(antSystem.ants[i])
         -- pick up food if close enough
         if (antSystem.ants[i].target and antSystem.ants[i].target.object and antSystem.ants[i].target.object.type ==
@@ -220,14 +171,12 @@ local update = function()
                 antSystem.ants[i].justPickUpFood = true
             end
         end
-        -- picked up food should move with ant
         if (antSystem.ants[i].carrying) then
             local head = antSystem.getHead(antSystem.ants[i])
             antSystem.ants[i].carrying.x = head.x
             antSystem.ants[i].carrying.y = head.y
             gridSystem.updateInGrid(antSystem.ants[i].carrying)
         end
-        -- if ant is home drop food
         if (antSystem.ants[i].carrying) then
             local head = antSystem.getHead(antSystem.ants[i])
             local distance = math.getDistance(home, head)
@@ -244,18 +193,15 @@ local update = function()
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_food", tickCount)
             end
         end
-        -- fade and spread pheromone
+        -- fade and spread pheromone (use configurable fade rate)
         if (#antSystem.pheromone > 0) then
             if (tickCount % 10 == 1) then
                 for n = math.ceil(#antSystem.pheromone / 20), 1, -1 do
-                    -- fade the particle
                     local index = math.random(1, #antSystem.pheromone)
                     local pheromone = antSystem.pheromone[index]
-                    pheromone.alpha = pheromone.alpha - 0.005
-                    -- nudge particle in some direction
+                    pheromone.alpha = pheromone.alpha - s.pheromoneFadeRate
                     pheromone.x = pheromone.x + math.random(1, 3) * 0.1 - 0.2
                     pheromone.y = pheromone.y + math.random(1, 3) * 0.1 - 0.2
-                    -- eventually delete it
                     if (pheromone.alpha <= 0) then
                         gridSystem.removeFromGrid(pheromone)
                         table.remove(antSystem.pheromone, index)
@@ -274,8 +220,6 @@ local mouse = function(event)
     antSystem.ants[1].target.y = event.y
     antSystem.ants[1].target.object = nil
     antSystem.ants[1].target.type = "location"
-    -- ants[1].target.rotation = math.deg(math.atan2(event.y - ants[1].y, event.x - ants[1].x)) + 90
-    -- ants[1].target.type = "direction"
 end
 Runtime:addEventListener("mouse", mouse)
 Runtime:addEventListener("enterFrame", update)

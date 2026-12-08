@@ -1,14 +1,21 @@
 local gridSystem = require("grid")
 local rtn = {}
--- create the ants
-local antMaxSpeed = 1
-local antFOV = 120
-local antSightRange = 15
-local antMaxTurnSpeed = 5
+
+-- configurable settings (modify at runtime via controls)
+rtn.settings = {
+    antMaxSpeed = 1,
+    antFOV = 120,
+    antSightRange = 15,
+    antMaxTurnSpeed = 5,
+    pheromoneFadeRate = 0.005,
+    antCount = 400,
+}
+
 local ants = {}
 rtn.ants = ants
 local pheromone = {}
 rtn.pheromone = pheromone
+
 rtn.createAnt = function(home)
     ants[#ants + 1] = display.newRect(home.x, home.y, 2, 6)
     ants[#ants]:setFillColor(0, 0, 0)
@@ -30,12 +37,14 @@ rtn.createAnt = function(home)
     ants[#ants].sightFeild.rotation = ants[#ants].rotation
     return ants[#ants]
 end
+
 rtn.getHead = function(object)
     local head = {}
     head.x = object.x + object.height / 2 * math.sin(math.rad(object.rotation))
     head.y = object.y - object.height / 2 * math.cos(math.rad(object.rotation))
     return head
 end
+
 rtn.dropPheromone = function(object, type, createTime)
     local tail = {}
     tail.x = object.x - object.height / 2 * math.sin(math.rad(object.rotation))
@@ -49,26 +58,24 @@ rtn.dropPheromone = function(object, type, createTime)
     pheromone[#pheromone].type = type
     gridSystem.addToGrid(pheromone[#pheromone])
 end
+
 rtn.randomTarget = function(object)
     local randomAngleDif = math.ceil(math.random(0, 180) ^ 3 / 32400)
     local polarity = math.random(1, 2) * 2 - 3
     local angle = object.rotation + randomAngleDif * polarity
     return angle
 end
+
 rtn.moveTowardTarget = function(object)
-    -- move the ant in a target direction
-    -- if the direction is unknown find it using the target coordinates
-    -- slow down when turning sharp or when approaching the target location
+    local s = rtn.settings
     if (object.target.type ~= nil) then
-        local currentSpeed = antMaxSpeed
+        local currentSpeed = s.antMaxSpeed
         if (object.target.type == "location") then
             object.target.rotation = (math.deg(math.atan2(object.target.y - object.y, object.target.x - object.x)) + 90)
             local head = rtn.getHead(object)
             local targetDistance = math.getDistance(head, object.target)
-            -- set ant speed
-            currentSpeed = math.min(antMaxSpeed, targetDistance / 10)
+            currentSpeed = math.min(s.antMaxSpeed, targetDistance / 10)
         end
-        -- set the ants rotation
         object.rotation = object.rotation % 360
         local turnAmount = 0
         local targetAngle = object.target.rotation % 360
@@ -78,47 +85,44 @@ rtn.moveTowardTarget = function(object)
         elseif (targetAngle - object.rotation < -180) then
             turnAmount = targetAngle + 360 - object.rotation
         end
-        if (math.abs(targetAngle - object.rotation) > antMaxTurnSpeed and math.abs(targetAngle - object.rotation) < 360 -
-            antMaxTurnSpeed) then
+        if (math.abs(targetAngle - object.rotation) > s.antMaxTurnSpeed and math.abs(targetAngle - object.rotation) < 360 -
+            s.antMaxTurnSpeed) then
             if ((targetAngle > object.rotation and targetAngle - object.rotation < 180) or object.rotation - targetAngle >
                 180) then
-                local turnAcceleration = object.lastTurn - antMaxTurnSpeed
-                local turnAmount = antMaxTurnSpeed + turnAcceleration * 0
+                local turnAcceleration = object.lastTurn - s.antMaxTurnSpeed
+                local turnAmount = s.antMaxTurnSpeed + turnAcceleration * 0
                 object.rotation = object.rotation + turnAmount
                 object.lastTurn = turnAmount
             else
-                local turnAcceleration = object.lastTurn - antMaxTurnSpeed
-                local turnAmount = antMaxTurnSpeed + turnAcceleration * 0
+                local turnAcceleration = object.lastTurn - s.antMaxTurnSpeed
+                local turnAmount = s.antMaxTurnSpeed + turnAcceleration * 0
                 object.rotation = object.rotation - turnAmount
-                object.lastTurn = -antMaxTurnSpeed
+                object.lastTurn = -s.antMaxTurnSpeed
             end
         else
             object.rotation = targetAngle
         end
-        -- reset the speed
         currentSpeed = math.min(180 / (turnAmount + 1) / 10, currentSpeed)
-        -- currently going extra fast or slow
         local randomSpeed = math.random(0, 120)
         if (randomSpeed == math.random(0, 120)) then
             object.currentSpeedVariant = randomSpeed / 120 + 0.5
         end
         currentSpeed = currentSpeed * object.currentSpeedVariant
-        -- the ant may need to back up to reach some food
         if (object.target.type == "location" and math.getDistance(object, object.target) < object.height / 2 - 0.1) then
             currentSpeed = -currentSpeed
         end
-        -- move the ant
         object.x = object.x + math.sin(math.rad(object.rotation)) * currentSpeed
         object.y = object.y - math.cos(math.rad(object.rotation)) * currentSpeed
-        -- show the FOV
         local head = rtn.getHead(object)
         object.sightFeild.x = head.x
         object.sightFeild.y = head.y
         object.sightFeild.rotation = object.rotation
     end
 end
+
 rtn.canSee = function(object, targetObj, type, returnAll)
-    local objectSeen = gridSystem.findInGrid("all", object.x, object.y, antSightRange * 2, antSightRange * 2, targetObj,
+    local s = rtn.settings
+    local objectSeen = gridSystem.findInGrid("all", object.x, object.y, s.antSightRange * 2, s.antSightRange * 2, targetObj,
         type)
     if (objectSeen) then
         local allObject = {}
@@ -128,13 +132,13 @@ rtn.canSee = function(object, targetObj, type, returnAll)
             if (objectSeen[i].path.radius) then
                 distance = distance - objectSeen[i].path.radius
             end
-            if (distance <= antSightRange) then
+            if (distance <= s.antSightRange) then
                 local targetAngle = (math.deg(math.atan2(objectSeen[i].y - object.y, objectSeen[i].x - object.x)) + 90)
                 local angleDif = math.abs(targetAngle - object.rotation)
                 if (angleDif > 180) then
                     angleDif = 360 - angleDif
                 end
-                if (angleDif < antFOV / 2) then
+                if (angleDif < s.antFOV / 2) then
                     if (returnAll) then
                         allObject[#allObject + 1] = objectSeen[i]
                     else
@@ -148,4 +152,5 @@ rtn.canSee = function(object, targetObj, type, returnAll)
         end
     end
 end
+
 return rtn
