@@ -194,39 +194,24 @@ local update = function()
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_food", tickCount)
             end
         end
-        -- sweep pheromone cleanup (sequential batch, fast swap removal)
+        -- fade and spread pheromone (original random + table.remove approach)
         if (tickCount % 10 == 1 and #antSystem.pheromone > 0) then
             local pherList = antSystem.pheromone
-            local count = #pherList
-            local batchSize = math.max(1, math.ceil(count / 20))
-            -- start from last sweep position, wrap around
-            if (not _G.pheromoneSweepIdx or _G.pheromoneSweepIdx > count) then
-                _G.pheromoneSweepIdx = 1
-            end
-            local idx = _G.pheromoneSweepIdx
+            local batchSize = math.max(1, math.ceil(#pherList / 20))
             for n = 1, batchSize do
-                if (idx > #pherList) then break end
-                local p = pherList[idx]
+                local index = math.random(1, #pherList)
+                local p = pherList[index]
                 p.alpha = p.alpha - s.pheromoneFadeRate
+                if (s.pheromoneSpread > 0) then
+                    p.x = p.x + math.random(1, 3) * s.pheromoneSpread * 0.67 - s.pheromoneSpread * 0.67
+                    p.y = p.y + math.random(1, 3) * s.pheromoneSpread * 0.67 - s.pheromoneSpread * 0.67
+                end
                 if (p.alpha <= 0) then
                     gridSystem.removeFromGrid(p)
+                    table.remove(pherList, index)
                     display.remove(p)
-                    -- fast removal: swap with last and pop
-                    local last = pherList[#pherList]
-                    pherList[idx] = last
-                    pherList[#pherList] = nil
-                    -- don't advance idx since we swapped in a new entry
-                else
-                    -- optional pheromone spread (0 to disable)
-                    if (s.pheromoneSpread > 0) then
-                        local sp = s.pheromoneSpread
-                        p.x = p.x + (idx % 3) * sp * 0.67 - sp * 0.67
-                        p.y = p.y + ((idx + 1) % 3) * sp * 0.67 - sp * 0.67
-                    end
-                    idx = idx + 1
                 end
             end
-            _G.pheromoneSweepIdx = idx
         end
     end
 end
