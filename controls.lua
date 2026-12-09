@@ -169,7 +169,7 @@ function M.create()
 
     -- panel (collapsible, left side)
     local panelW = 170
-    local panelH = 240
+    local panelH = 290
     local panelX = display.screenOriginX + 10
     local panelY = display.screenOriginY + 10
 
@@ -199,8 +199,10 @@ function M.create()
 
     makeSlider(panelGroup, sliderX, sliderStartY + 144, sliderW, "Sight", 5, 40, s.antSightRange, function(v) return tostring(math.floor(v)) end, function(v) s.antSightRange = v end)
 
+    makeSlider(panelGroup, sliderX, sliderStartY + 192, sliderW, "Spread", 0, 0.5, s.pheromoneSpread, function(v) return string.format("%.2f", v) end, function(v) s.pheromoneSpread = v end)
+
     -- Restart button
-    local btnY = panelY + panelH - 22
+    local btnY = panelY + panelH + 18
     local restartBtn = display.newRoundedRect(panelGroup, panelX + panelW/2, btnY, panelW - 16, 20, 4)
     restartBtn:setFillColor(0.4, 0.15, 0.15)
     local rLabel = display.newText(panelGroup, "Restart", panelX + panelW/2, btnY, nil, 11)

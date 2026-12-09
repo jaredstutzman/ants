@@ -216,6 +216,12 @@ local update = function()
                     pherList[#pherList] = nil
                     -- don't advance idx since we swapped in a new entry
                 else
+                    -- optional pheromone spread (0 to disable)
+                    if (s.pheromoneSpread > 0) then
+                        local sp = s.pheromoneSpread
+                        p.x = p.x + (idx % 3) * sp * 0.67 - sp * 0.67
+                        p.y = p.y + ((idx + 1) % 3) * sp * 0.67 - sp * 0.67
+                    end
                     idx = idx + 1
                 end
             end

@@ -8,6 +8,7 @@ rtn.settings = {
     antSightRange = 15,
     antMaxTurnSpeed = 5,
     pheromoneFadeRate = 0.005,
+    pheromoneSpread = 0.15,
     antCount = 400,
 }
 
