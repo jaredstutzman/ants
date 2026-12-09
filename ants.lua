@@ -43,11 +43,11 @@ rtn.dropPheromone = function(object, type, createTime)
     local tail = {}
     tail.x = object.x - object.height / 2 * math.sin(math.rad(object.rotation))
     tail.y = object.y + object.height / 2 * math.cos(math.rad(object.rotation))
-    local dotFile = "dot_blue.png"
+    pheromone[#pheromone + 1] = display.newCircle(_G.backGroup, tail.x, tail.y, 1)
+    pheromone[#pheromone]:setFillColor(0.5, 0.6, 1)
     if (type == "pheromone_finding_home") then
-        dotFile = "dot_red.png"
+        pheromone[#pheromone]:setFillColor(0.8, 0.4, 0.3)
     end
-    pheromone[#pheromone + 1] = display.newImageRect(_G.backGroup, dotFile, 2, 2)
     pheromone[#pheromone].createTime = createTime
     pheromone[#pheromone].type = type
     gridSystem.addToGrid(pheromone[#pheromone])
