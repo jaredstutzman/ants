@@ -227,17 +227,17 @@ function M.create()
     panelGroup.isVisible = false
     panelOpen = false
 
-    -- FPS tracking
-    local frameCount = 0
-    local lastFpsTime = 0
+    -- simulation speed tracking (ticks per second, not frames)
+    local lastTickCount = 0
+    local lastRealTime = 0
     M.frame = function(tickCount)
-        frameCount = frameCount + 1
-        local now = tickCount / 60
-        if (now - lastFpsTime >= 1) then
-            fpsText.text = "FPS: " .. tostring(frameCount)
-            print("FPS: " .. tostring(frameCount))
-            frameCount = 0
-            lastFpsTime = now
+        local now = system.getTimer() / 1000
+        if (now - lastRealTime >= 1) then
+            local ticksPerSec = tickCount - lastTickCount
+            fpsText.text = tostring(ticksPerSec) .. " t/s"
+            print("TPS: " .. tostring(ticksPerSec))
+            lastTickCount = tickCount
+            lastRealTime = now
         end
     end
 
