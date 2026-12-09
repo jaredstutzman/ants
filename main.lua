@@ -172,42 +172,44 @@ local update = function()
                 antSystem.ants[i].justPickUpFood = true
             end
         end
+        -- carry food, check if home, drop pheromone (merged into one block)
         if (antSystem.ants[i].carrying) then
             local head = antSystem.getHead(antSystem.ants[i])
             antSystem.ants[i].carrying.x = head.x
             antSystem.ants[i].carrying.y = head.y
             gridSystem.updateInGrid(antSystem.ants[i].carrying)
-        end
-        if (antSystem.ants[i].carrying) then
-            local head = antSystem.getHead(antSystem.ants[i])
             local distance = math.getDistance(home, head)
             if (distance <= home.path.radius) then
                 antSystem.ants[i].carrying.carrier = nil
                 antSystem.ants[i].carrying = nil
             end
-        end
-        -- drop pheromone
-        if (tickCount % 4 == 0) then
-            if (antSystem.ants[i].carrying) then
+            -- drop home-bound pheromone
+            if (tickCount % 6 == 0) then
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_home", tickCount)
-            else
+            end
+        else
+            -- drop food-seeking pheromone
+            if (tickCount % 6 == 0) then
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_food", tickCount)
             end
         end
-        -- fade and spread pheromone (use configurable fade rate)
-        if (#antSystem.pheromone > 0) then
-            if (tickCount % 10 == 1) then
-                for n = math.ceil(#antSystem.pheromone / 20), 1, -1 do
-                    local index = math.random(1, #antSystem.pheromone)
-                    local pheromone = antSystem.pheromone[index]
-                    pheromone.alpha = pheromone.alpha - s.pheromoneFadeRate
-                    pheromone.x = pheromone.x + math.random(1, 3) * 0.1 - 0.2
-                    pheromone.y = pheromone.y + math.random(1, 3) * 0.1 - 0.2
-                    if (pheromone.alpha <= 0) then
-                        gridSystem.removeFromGrid(pheromone)
-                        table.remove(antSystem.pheromone, index)
-                        display.remove(pheromone)
-                    end
+        -- sweep pheromone cleanup (linear, no random or table.remove)
+        if (tickCount % 10 == 1 and #antSystem.pheromone > 0) then
+            local pherList = antSystem.pheromone
+            for idx = #pherList, 1, -1 do
+                local p = pherList[idx]
+                p.alpha = p.alpha - s.pheromoneFadeRate
+                if (p.alpha <= 0) then
+                    gridSystem.removeFromGrid(p)
+                    display.remove(p)
+                    -- fast removal: swap with last and pop
+                    local last = pherList[#pherList]
+                    pherList[idx] = last
+                    pherList[#pherList] = nil
+                else
+                    -- nudge pheromone (constant spread, no per-call random)
+                    p.x = p.x + (idx % 3) * 0.1 - 0.2
+                    p.y = p.y + (idx % 3) * 0.1 - 0.2
                 end
             end
         end

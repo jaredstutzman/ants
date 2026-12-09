@@ -28,13 +28,6 @@ rtn.createAnt = function(home)
         x = home.x,
         y = home.y
     }
-    local headDirection = math.rad(ants[#ants].rotation)
-    local head = rtn.getHead(ants[#ants])
-    ants[#ants].sightFeild = display.newImageRect(_G.backGroup, "pie.png", 30, 30)
-    ants[#ants].sightFeild.alpha = 0
-    ants[#ants].sightFeild.x = head.x
-    ants[#ants].sightFeild.y = head.y
-    ants[#ants].sightFeild.rotation = ants[#ants].rotation
     return ants[#ants]
 end
 
@@ -113,10 +106,6 @@ rtn.moveTowardTarget = function(object)
         end
         object.x = object.x + math.sin(math.rad(object.rotation)) * currentSpeed
         object.y = object.y - math.cos(math.rad(object.rotation)) * currentSpeed
-        local head = rtn.getHead(object)
-        object.sightFeild.x = head.x
-        object.sightFeild.y = head.y
-        object.sightFeild.rotation = object.rotation
     end
 end
 

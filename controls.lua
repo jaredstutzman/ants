@@ -12,7 +12,6 @@ local toggleBtn
 local function clearAll()
     -- remove all ants
     for i = #antSystem.ants, 1, -1 do
-        display.remove(antSystem.ants[i].sightFeild)
         display.remove(antSystem.ants[i])
         antSystem.ants[i] = nil
     end
