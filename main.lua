@@ -184,19 +184,27 @@ local update = function()
                 antSystem.ants[i].carrying = nil
             end
             -- drop home-bound pheromone
-            if (tickCount % 6 == 0) then
+            if (tickCount % 4 == 0) then
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_home", tickCount)
             end
         else
             -- drop food-seeking pheromone
-            if (tickCount % 6 == 0) then
+            if (tickCount % 4 == 0) then
                 antSystem.dropPheromone(antSystem.ants[i], "pheromone_finding_food", tickCount)
             end
         end
-        -- sweep pheromone cleanup (linear, no random or table.remove)
+        -- sweep pheromone cleanup (sequential batch, fast swap removal)
         if (tickCount % 10 == 1 and #antSystem.pheromone > 0) then
             local pherList = antSystem.pheromone
-            for idx = #pherList, 1, -1 do
+            local count = #pherList
+            local batchSize = math.max(1, math.ceil(count / 20))
+            -- start from last sweep position, wrap around
+            if (not _G.pheromoneSweepIdx or _G.pheromoneSweepIdx > count) then
+                _G.pheromoneSweepIdx = 1
+            end
+            local idx = _G.pheromoneSweepIdx
+            for n = 1, batchSize do
+                if (idx > #pherList) then break end
                 local p = pherList[idx]
                 p.alpha = p.alpha - s.pheromoneFadeRate
                 if (p.alpha <= 0) then
@@ -206,12 +214,14 @@ local update = function()
                     local last = pherList[#pherList]
                     pherList[idx] = last
                     pherList[#pherList] = nil
+                    -- don't advance idx since we swapped in a new entry
                 else
-                    -- nudge pheromone (constant spread, no per-call random)
                     p.x = p.x + (idx % 3) * 0.1 - 0.2
                     p.y = p.y + (idx % 3) * 0.1 - 0.2
+                    idx = idx + 1
                 end
             end
+            _G.pheromoneSweepIdx = idx
         end
     end
 end
