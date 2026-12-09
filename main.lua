@@ -52,6 +52,7 @@ local tickCount = 0
 local update = function()
     local s = antSystem.settings
     tickCount = tickCount + 1
+    controls.frame(tickCount)
     for i = 1, #antSystem.ants do
         -- if nothing else do random
         if (tickCount % 30 == 0) then

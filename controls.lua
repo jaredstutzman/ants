@@ -216,8 +216,29 @@ function M.create()
     end
     restartBtn:addEventListener("touch", restartBtn)
 
+    -- FPS counter (always visible, top-right corner below toggle)
+    local fpsText = display.newText(controlsGroup, "FPS: --", cx, cy + 24, nil, 10)
+    fpsText:setFillColor(0.6, 0.6, 0.6)
+    fpsText.anchorX, fpsText.anchorY = 0.5, 0.5
+
+    -- bring controls to front
+    controlsGroup:toFront()
+
     panelGroup.isVisible = false
     panelOpen = false
+
+    -- FPS tracking
+    local frameCount = 0
+    local lastFpsTime = 0
+    M.frame = function(tickCount)
+        frameCount = frameCount + 1
+        local now = tickCount / 60  -- approximate seconds at 60fps
+        if (now - lastFpsTime >= 1) then
+            fpsText.text = "FPS: " .. tostring(frameCount)
+            frameCount = 0
+            lastFpsTime = now
+        end
+    end
 
     return controlsGroup
 end
