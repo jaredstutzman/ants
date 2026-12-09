@@ -43,7 +43,7 @@ rtn.dropPheromone = function(object, type, createTime)
     local tail = {}
     tail.x = object.x - object.height / 2 * math.sin(math.rad(object.rotation))
     tail.y = object.y + object.height / 2 * math.cos(math.rad(object.rotation))
-    pheromone[#pheromone + 1] = display.newCircle(_G.backGroup, tail.x, tail.y, object.width * 0.4)
+    pheromone[#pheromone + 1] = display.newImageRect(_G.backGroup, "dot.png", 2, 2)
     pheromone[#pheromone]:setFillColor(0.5, 0.6, 1)
     if (type == "pheromone_finding_home") then
         pheromone[#pheromone]:setFillColor(0.8, 0.4, 0.3)
