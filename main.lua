@@ -219,7 +219,8 @@ local update = function()
                     -- spread based on creation time for organic look without random
                     local spread = (p.createTime % 5) * 0.05 - 0.15
                     p.x = p.x + spread
-                    p.y = p.y + spread * ((p.createTime // 3) % 2 == 0 and 1 or -1)
+                    local flip = math.floor(p.createTime / 3) % 2
+                    p.y = p.y + spread * (flip == 0 and 1 or -1)
                     idx = idx + 1
                 end
             end
