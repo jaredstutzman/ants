@@ -232,9 +232,10 @@ function M.create()
     local lastFpsTime = 0
     M.frame = function(tickCount)
         frameCount = frameCount + 1
-        local now = tickCount / 60  -- approximate seconds at 60fps
+        local now = tickCount / 60
         if (now - lastFpsTime >= 1) then
             fpsText.text = "FPS: " .. tostring(frameCount)
+            print("FPS: " .. tostring(frameCount))
             frameCount = 0
             lastFpsTime = now
         end
