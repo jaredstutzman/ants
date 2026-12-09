@@ -30,26 +30,22 @@ rtn.addToGrid = function(object)
     object.gridCords = gridCords
 end
 rtn.removeFromGrid = function(object)
-    -- which grid box is it in
     local gridCords = object.gridCords
-    -- remove the object from the grid box
-    -- is it in the grid
-    if (rtn.grid[gridCords.x] and rtn.grid[gridCords.x][gridCords.y]) then
-        -- remove the object
-        for i = #rtn.grid[gridCords.x][gridCords.y], 1, -1 do
-            if (rtn.grid[gridCords.x][gridCords.y][i] == object) then
-                table.remove(rtn.grid[gridCords.x][gridCords.y], i)
+    if (gridCords and rtn.grid[gridCords.x] and rtn.grid[gridCords.x][gridCords.y]) then
+        local cell = rtn.grid[gridCords.x][gridCords.y]
+        for i = #cell, 1, -1 do
+            if (cell[i] == object) then
+                table.remove(cell, i)
                 break
             end
         end
-    end
-    -- remove empty grid boxes
-    if (#rtn.grid[gridCords.x][gridCords.y] == 0) then
-        rtn.grid[gridCords.x][gridCords.y] = nil
-        rtn.grid[gridCords.x].size = rtn.grid[gridCords.x].size - 1
-    end
-    if (rtn.grid[gridCords.x].size == 0) then
-        rtn.grid[gridCords.x] = nil
+        if (#cell == 0) then
+            rtn.grid[gridCords.x][gridCords.y] = nil
+            rtn.grid[gridCords.x].size = rtn.grid[gridCords.x].size - 1
+            if (rtn.grid[gridCords.x].size == 0) then
+                rtn.grid[gridCords.x] = nil
+            end
+        end
     end
 end
 rtn.updateInGrid = function(object)
