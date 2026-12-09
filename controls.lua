@@ -1,6 +1,7 @@
 -- Control panel for Ants simulation
--- Requires: antSystem module (with rtn.settings table)
---           global home object, food array, backGroup
+
+local antSystem = require("ants")
+local gridSystem = require("grid")
 
 local M = {}
 local panelOpen = false
@@ -60,7 +61,7 @@ end
 
 local function makeSlider(group, x, y, w, label, minVal, maxVal, defaultVal, formatter, onChange)
     local lineH = 22
-    local labelText = display.newText(group, label .. ": " .. (formatter and formatter(defaultVal) or defaultVal), x - w/2, y, 160, lineH, native.systemFontBold, 12)
+    local labelText = display.newText(group, label .. ": " .. (formatter and formatter(defaultVal) or defaultVal), x - w/2, y, 160, lineH, nil, 12)
     labelText:setFillColor(0.9, 0.9, 0.9)
     labelText.anchorX = 0
     labelText.anchorY = 0.5
@@ -122,7 +123,7 @@ end
 local function createToggleButton(g, cx, cy)
     local btn = display.newCircle(g, cx, cy, 14)
     btn:setFillColor(0.2, 0.2, 0.2, 0.6)
-    local gear = display.newText(g, "⚙", cx, cy, native.systemFont, 16)
+    local gear = display.newText(g, "⚙", cx, cy, nil, 16)
     gear:setFillColor(0.9, 0.9, 0.9)
     gear.anchorX, gear.anchorY = 0.5, 0.5
     function btn:touch(event)
@@ -182,7 +183,7 @@ function M.create()
     bg.strokeWidth = 1
     bg:setStrokeColor(0.3, 0.3, 0.5)
 
-    local title = display.newText(panelGroup, "Controls", panelX + panelW/2, panelY + 14, native.systemFontBold, 14)
+    local title = display.newText(panelGroup, "Controls", panelX + panelW/2, panelY + 14, nil, 14)
     title:setFillColor(0.9, 0.9, 0.9)
     title.anchorX, title.anchorY = 0.5, 0.5
 
@@ -203,7 +204,7 @@ function M.create()
     local btnY = panelY + panelH - 22
     local restartBtn = display.newRoundedRect(panelGroup, panelX + panelW/2, btnY, panelW - 16, 20, 4)
     restartBtn:setFillColor(0.4, 0.15, 0.15)
-    local rLabel = display.newText(panelGroup, "Restart", panelX + panelW/2, btnY, native.systemFontBold, 11)
+    local rLabel = display.newText(panelGroup, "Restart", panelX + panelW/2, btnY, nil, 11)
     rLabel:setFillColor(1, 0.8, 0.8)
     rLabel.anchorX, rLabel.anchorY = 0.5, 0.5
     function restartBtn:touch(event)

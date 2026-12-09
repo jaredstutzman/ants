@@ -18,6 +18,7 @@ local home = display.newCircle(_G.backGroup, display.contentCenterX, display.con
 home:setFillColor(0.3, 0, 0.1)
 home.type = "home"
 gridSystem.addToGrid(home)
+_G.home = home
 
 _G.foodList = {}
 for i = 1, 4 do
