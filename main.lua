@@ -216,11 +216,6 @@ local update = function()
                     pherList[#pherList] = nil
                     -- don't advance idx since we swapped in a new entry
                 else
-                    -- spread based on creation time for organic look without random
-                    local spread = (p.createTime % 5) * 0.05 - 0.15
-                    p.x = p.x + spread
-                    local flip = math.floor(p.createTime / 3) % 2
-                    p.y = p.y + spread * (flip == 0 and 1 or -1)
                     idx = idx + 1
                 end
             end
