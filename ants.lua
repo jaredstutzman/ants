@@ -111,10 +111,10 @@ rtn.moveTowardTarget = function(object)
 end
 
 rtn.canSee = function(object, targetObj, type, returnAll)
+    if (not object or not object.x) then return end
     local s = rtn.settings
     local range = s.antSightRange
     local fovHalf = s.antFOV / 2
-    -- pre-compute head once
     local headX = object.x + 3 * math.sin(math.rad(object.rotation))
     local headY = object.y - 3 * math.cos(math.rad(object.rotation))
     local objectSeen = gridSystem.findInGrid("all", object.x, object.y, range * 2, range * 2, targetObj, type)
@@ -122,25 +122,28 @@ rtn.canSee = function(object, targetObj, type, returnAll)
         local allObject = {}
         local rangeSq = range * range
         for i = 1, #objectSeen do
-            local dx = objectSeen[i].x - headX
-            local dy = objectSeen[i].y - headY
-            local distSq = dx * dx + dy * dy
-            if (objectSeen[i].path and objectSeen[i].path.radius) then
-                local r = objectSeen[i].path.radius
-                distSq = (math.sqrt(distSq) - r)
-                distSq = distSq * distSq
-            end
-            if (distSq <= rangeSq) then
-                local targetAngle = (math.deg(math.atan2(objectSeen[i].y - object.y, objectSeen[i].x - object.x)) + 90)
-                local angleDif = math.abs(targetAngle - object.rotation)
-                if (angleDif > 180) then
-                    angleDif = 360 - angleDif
+            local seen = objectSeen[i]
+            if (seen.x and seen.y) then
+                local dx = seen.x - headX
+                local dy = seen.y - headY
+                local distSq = dx * dx + dy * dy
+                if (seen.path and seen.path.radius) then
+                    local r = seen.path.radius
+                    distSq = (math.sqrt(distSq) - r)
+                    distSq = distSq * distSq
                 end
-                if (angleDif < fovHalf) then
-                    if (returnAll) then
-                        allObject[#allObject + 1] = objectSeen[i]
-                    else
-                        return objectSeen[i]
+                if (distSq <= rangeSq) then
+                    local targetAngle = (math.deg(math.atan2(seen.y - object.y, seen.x - object.x)) + 90)
+                    local angleDif = math.abs(targetAngle - object.rotation)
+                    if (angleDif > 180) then
+                        angleDif = 360 - angleDif
+                    end
+                    if (angleDif < fovHalf) then
+                        if (returnAll) then
+                            allObject[#allObject + 1] = seen
+                        else
+                            return seen
+                        end
                     end
                 end
             end
