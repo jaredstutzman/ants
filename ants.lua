@@ -111,23 +111,31 @@ end
 
 rtn.canSee = function(object, targetObj, type, returnAll)
     local s = rtn.settings
-    local objectSeen = gridSystem.findInGrid("all", object.x, object.y, s.antSightRange * 2, s.antSightRange * 2, targetObj,
-        type)
+    local range = s.antSightRange
+    local fovHalf = s.antFOV / 2
+    -- pre-compute head once
+    local headX = object.x + 3 * math.sin(math.rad(object.rotation))
+    local headY = object.y - 3 * math.cos(math.rad(object.rotation))
+    local objectSeen = gridSystem.findInGrid("all", object.x, object.y, range * 2, range * 2, targetObj, type)
     if (objectSeen) then
         local allObject = {}
+        local rangeSq = range * range
         for i = 1, #objectSeen do
-            local head = rtn.getHead(object)
-            local distance = math.getDistance(head, objectSeen[i])
-            if (objectSeen[i].path.radius) then
-                distance = distance - objectSeen[i].path.radius
+            local dx = objectSeen[i].x - headX
+            local dy = objectSeen[i].y - headY
+            local distSq = dx * dx + dy * dy
+            if (objectSeen[i].path and objectSeen[i].path.radius) then
+                local r = objectSeen[i].path.radius
+                distSq = (math.sqrt(distSq) - r)
+                distSq = distSq * distSq
             end
-            if (distance <= s.antSightRange) then
+            if (distSq <= rangeSq) then
                 local targetAngle = (math.deg(math.atan2(objectSeen[i].y - object.y, objectSeen[i].x - object.x)) + 90)
                 local angleDif = math.abs(targetAngle - object.rotation)
                 if (angleDif > 180) then
                     angleDif = 360 - angleDif
                 end
-                if (angleDif < s.antFOV / 2) then
+                if (angleDif < fovHalf) then
                     if (returnAll) then
                         allObject[#allObject + 1] = objectSeen[i]
                     else
