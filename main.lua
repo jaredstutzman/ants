@@ -56,6 +56,9 @@ _G.healthBarFg = display.newRoundedRect(_G.healthBar, display.screenOriginX + 2,
 _G.healthBarFg:setFillColor(0.1, 0.3, 0.1)
 _G.healthBarFg.anchorX = 0
 _G.healthBarFg.x = display.screenOriginX + 2
+_G.healthBarLabel = display.newText(_G.healthBar, "0 / 50", display.screenOriginX + 2, display.screenOriginY + display.actualContentHeight - 18, nil, 8)
+_G.healthBarLabel:setFillColor(1, 1, 1)
+_G.healthBarLabel.anchorX = 0
 
 local mouse = {
     x = 0,
@@ -258,12 +261,12 @@ local update = function()
         if (not a.carrying) then
             local distToHome = math.getDistance(a, home)
             if (distToHome > 60) then
-                a.hunger = math.min(100, a.hunger + 0.05)
+                a.hunger = math.min(100, a.hunger + 0.3)
             else
-                a.hunger = math.max(0, a.hunger - 0.1)
+                a.hunger = math.max(0, a.hunger - 0.5)
             end
         else
-            a.hunger = math.max(0, a.hunger - 0.2)
+            a.hunger = math.max(0, a.hunger - 0.8)
         end
         -- death check
         if (a.hunger >= 100 and math.random() < 0.002) then
