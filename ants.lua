@@ -156,6 +156,7 @@ rtn.canSee = function(object, targetObj, type, returnAll)
                     if (angleDif < fovHalf) then
                         if (returnAll) then
                             allObject[#allObject + 1] = seen
+                            if (#allObject >= 10) then break end
                         else
                             return seen
                         end
