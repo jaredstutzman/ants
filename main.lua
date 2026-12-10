@@ -315,6 +315,7 @@ if (tickCount % 10 == 0) then
         _G.healthBarFg:setFillColor(1 - ratio * 0.9, ratio * 0.6, 0.1)
         _G.healthBarFg.xScale = ratio
     end
+    _G.healthBarLabel.text = tostring(hungry) .. " / " .. tostring(_G.homeFood)
 end
 
 local mouse = function(event)
