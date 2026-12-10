@@ -211,7 +211,7 @@ local update = function()
                 p.fadeDelay = p.fadeDelay - 1
                 if (p.fadeDelay <= 0) then
                     p.alpha = p.alpha - 0.2
-                    p.fadeDelay = math.floor(s.pheromoneFadeTime * 3 / 50) + 1
+                    p.fadeDelay = math.floor(s.pheromoneFadeTime * 0.6)
                 end
                 if (p.alpha <= 0) then
                     gridSystem.removeFromGrid(p)

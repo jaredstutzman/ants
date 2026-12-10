@@ -9,7 +9,7 @@ rtn.settings = {
     antMaxTurnSpeed = 5,
     pheromoneFadeTime = 60,
     pheromoneSpread = 0.15,
-    antCount = 400,
+    antCount = 200,
 }
 
 local ants = {}
@@ -53,7 +53,7 @@ rtn.dropPheromone = function(object, type, createTime)
     local p = pheromone[#pheromone]
     p.createTime = createTime
     p.type = type
-    p.fadeDelay = math.floor(rtn.settings.pheromoneFadeTime * 3 / 50) + 1
+    p.fadeDelay = math.floor(rtn.settings.pheromoneFadeTime * 0.6)
     gridSystem.addToGrid(p)
 end
 
