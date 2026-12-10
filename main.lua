@@ -148,29 +148,26 @@ local update = function()
             end
         end
         antSystem.moveTowardTarget(antSystem.ants[i])
-        -- slide along walls instead of pushing into them
+        -- if ant hits a wall, slide along it
         local minX = display.contentCenterX - display.actualContentWidth / 2
         local maxX = display.contentCenterX + display.actualContentWidth / 2
         local minY = display.contentCenterY - display.actualContentHeight / 2
         local maxY = display.contentCenterY + display.actualContentHeight / 2
-        local hitWall = false
-        if (antSystem.ants[i].x < minX) then
-            antSystem.ants[i].x = minX
-            antSystem.ants[i].rotation = 0
-            hitWall = true
-        elseif (antSystem.ants[i].x > maxX) then
-            antSystem.ants[i].x = maxX
-            antSystem.ants[i].rotation = 180
-            hitWall = true
+        local a = antSystem.ants[i]
+        if (a.x < minX) then
+            a.x = minX
+            -- turn to face along wall, keeping upward/downward direction
+            a.rotation = (a.rotation > 90 and a.rotation < 270) and 270 or 90
+        elseif (a.x > maxX) then
+            a.x = maxX
+            a.rotation = (a.rotation > 90 and a.rotation < 270) and 270 or 90
         end
-        if (antSystem.ants[i].y < minY) then
-            antSystem.ants[i].y = minY
-            antSystem.ants[i].rotation = 90
-            hitWall = true
-        elseif (antSystem.ants[i].y > maxY) then
-            antSystem.ants[i].y = maxY
-            antSystem.ants[i].rotation = 270
-            hitWall = true
+        if (a.y < minY) then
+            a.y = minY
+            a.rotation = (a.rotation > 0 and a.rotation < 180) and 0 or 180
+        elseif (a.y > maxY) then
+            a.y = maxY
+            a.rotation = (a.rotation > 0 and a.rotation < 180) and 0 or 180
         end
         -- pick up food if close enough
         if (antSystem.ants[i].target and antSystem.ants[i].target.object and antSystem.ants[i].target.object.type ==
