@@ -195,7 +195,7 @@ function M.create()
 
     makeSlider(panelGroup, sliderX, sliderStartY + 48, sliderW, "Ants", 10, 800, s.antCount, function(v) return tostring(math.floor(v)) end, function(v) s.antCount = math.floor(v) end)
 
-    makeSlider(panelGroup, sliderX, sliderStartY + 96, sliderW, "Fade steps", 0.05, 1, s.pheromoneFadeRate, function(v) return tostring(math.floor(1 / v + 0.5)) .. " steps" end, function(v) s.pheromoneFadeRate = v end)
+    makeSlider(panelGroup, sliderX, sliderStartY + 96, sliderW, "Fade time", 5, 180, s.pheromoneFadeTime, function(v) return tostring(math.floor(v)) .. "s" end, function(v) s.pheromoneFadeTime = v end)
 
     makeSlider(panelGroup, sliderX, sliderStartY + 144, sliderW, "Sight", 5, 40, s.antSightRange, function(v) return tostring(math.floor(v)) end, function(v) s.antSightRange = v end)
 

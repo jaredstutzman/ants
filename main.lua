@@ -208,7 +208,11 @@ local update = function()
             for n = 1, batchSize do
                 if (idx > #pherList) then break end
                 local p = pherList[idx]
-                p.alpha = p.alpha - s.pheromoneFadeRate
+                p.fadeDelay = p.fadeDelay - 1
+                if (p.fadeDelay <= 0) then
+                    p.alpha = p.alpha - 0.2
+                    p.fadeDelay = math.floor(s.pheromoneFadeTime * 3 / 50) + 1
+                end
                 if (p.alpha <= 0) then
                     gridSystem.removeFromGrid(p)
                     display.remove(p)

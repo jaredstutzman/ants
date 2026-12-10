@@ -7,7 +7,7 @@ rtn.settings = {
     antFOV = 120,
     antSightRange = 15,
     antMaxTurnSpeed = 5,
-    pheromoneFadeRate = 0.2,
+    pheromoneFadeTime = 60,
     pheromoneSpread = 0.15,
     antCount = 400,
 }
@@ -50,9 +50,11 @@ rtn.dropPheromone = function(object, type, createTime)
     if (type == "pheromone_finding_home") then
         pheromone[#pheromone]:setFillColor(0.8, 0.4, 0.3)
     end
-    pheromone[#pheromone].createTime = createTime
-    pheromone[#pheromone].type = type
-    gridSystem.addToGrid(pheromone[#pheromone])
+    local p = pheromone[#pheromone]
+    p.createTime = createTime
+    p.type = type
+    p.fadeDelay = math.floor(rtn.settings.pheromoneFadeTime * 3 / 50) + 1
+    gridSystem.addToGrid(p)
 end
 
 rtn.randomTarget = function(object)
