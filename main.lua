@@ -254,32 +254,34 @@ local update = function()
     end
     -- hunger, death, and food
     local a = antSystem.ants[i]
-    if (not a.carrying) then
-        local distToHome = math.getDistance(a, home)
-        if (distToHome > 60) then
-            a.hunger = math.min(100, a.hunger + 0.05)
+    if (a) then
+        if (not a.carrying) then
+            local distToHome = math.getDistance(a, home)
+            if (distToHome > 60) then
+                a.hunger = math.min(100, a.hunger + 0.05)
+            else
+                a.hunger = math.max(0, a.hunger - 0.1)
+            end
         else
-            a.hunger = math.max(0, a.hunger - 0.1)
+            a.hunger = math.max(0, a.hunger - 0.2)
         end
-    else
-        a.hunger = math.max(0, a.hunger - 0.2)
-    end
-    -- death check
-    if (a.hunger >= 100 and math.random() < 0.002) then
-        local hx, hy = home.x, home.y
-        display.remove(a)
-        table.remove(antSystem.ants, i)
-        if (_G.homeFood > 0) then
-            _G.homeFood = _G.homeFood - 1
-            antSystem.createAnt(home)
-        end
-    end
-    -- ant enters home without food
-    if (not a.carrying) then
-        local head = antSystem.getHead(a)
-        local distToHome = math.getDistance(home, head)
-        if (distToHome <= home.path.radius and a.hunger > 20 and math.random() < 0.02) then
-            _G.homeFood = math.max(0, _G.homeFood - 1)
+        -- death check
+        if (a.hunger >= 100 and math.random() < 0.002) then
+            display.remove(a)
+            table.remove(antSystem.ants, i)
+            if (_G.homeFood > 0) then
+                _G.homeFood = _G.homeFood - 1
+                antSystem.createAnt(home)
+            end
+        else
+            -- ant enters home without food (only if not dead)
+            if (not a.carrying) then
+                local head = antSystem.getHead(a)
+                local distToHome = math.getDistance(home, head)
+                if (distToHome <= home.path.radius and a.hunger > 20 and math.random() < 0.02) then
+                    _G.homeFood = math.max(0, _G.homeFood - 1)
+                end
+            end
         end
     end
 end
