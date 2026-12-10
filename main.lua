@@ -313,7 +313,7 @@ if (tickCount % 10 == 0) then
     if (total > 0) then
         local ratio = _G.homeFood / total
         _G.healthBarFg:setFillColor(1 - ratio * 0.9, ratio * 0.6, 0.1)
-        _G.healthBarFg:setWidth((display.actualContentWidth - 4) * ratio)
+        _G.healthBarFg.xScale = ratio
     end
 end
 
