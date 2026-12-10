@@ -34,7 +34,6 @@ end
 
 local function respawn()
     clearAll()
-    antSystem.invalidateSnapshot()
     local s = antSystem.settings
     -- respawn food
     _G.foodList = {}

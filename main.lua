@@ -11,8 +11,6 @@ local controls = require("controls")
 -- the back ground stuff
 _G.backGroup = display.newGroup()
 
--- create snapshot for batched pheromone rendering
-antSystem.createSnapshot()
 local background = display.newRect(_G.backGroup, 0, 0, display.actualContentWidth, display.actualContentHeight)
 background.x = display.contentCenterX
 background.y = display.contentCenterY
@@ -56,10 +54,6 @@ local update = function()
     local s = antSystem.settings
     tickCount = tickCount + 1
     controls.frame(tickCount)
-    -- invalidate pheromone snapshot every 3 frames
-    if (tickCount % 3 == 0) then
-        antSystem.invalidateSnapshot()
-    end
     for i = 1, #antSystem.ants do
         -- if nothing else do random
         if (tickCount % 30 == 0) then
