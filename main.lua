@@ -148,7 +148,7 @@ local update = function()
             end
         end
         antSystem.moveTowardTarget(antSystem.ants[i])
-        -- if ant hits a wall, slide along it
+        -- if ant bumps into a wall, clamp and redirect target along wall
         local minX = display.contentCenterX - display.actualContentWidth / 2
         local maxX = display.contentCenterX + display.actualContentWidth / 2
         local minY = display.contentCenterY - display.actualContentHeight / 2
@@ -156,18 +156,17 @@ local update = function()
         local a = antSystem.ants[i]
         if (a.x < minX) then
             a.x = minX
-            -- turn to face along wall, keeping upward/downward direction
-            a.rotation = (a.rotation > 90 and a.rotation < 270) and 270 or 90
+            if (a.target and a.target.x) then a.target.x = minX end
         elseif (a.x > maxX) then
             a.x = maxX
-            a.rotation = (a.rotation > 90 and a.rotation < 270) and 270 or 90
+            if (a.target and a.target.x) then a.target.x = maxX end
         end
         if (a.y < minY) then
             a.y = minY
-            a.rotation = (a.rotation > 0 and a.rotation < 180) and 0 or 180
+            if (a.target and a.target.y) then a.target.y = minY end
         elseif (a.y > maxY) then
             a.y = maxY
-            a.rotation = (a.rotation > 0 and a.rotation < 180) and 0 or 180
+            if (a.target and a.target.y) then a.target.y = maxY end
         end
         -- pick up food if close enough
         if (antSystem.ants[i].target and antSystem.ants[i].target.object and antSystem.ants[i].target.object.type ==
