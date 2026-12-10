@@ -1,7 +1,7 @@
 -- the grid system
 local rtn = {}
 rtn.grid = {}
-local gridBoxSize = 20
+local gridBoxSize = 8
 rtn.gridLocalOrigin = {
     x = 0,
     y = 0
