@@ -27,6 +27,7 @@ rtn.createAnt = function(home)
     ants[#ants].currentSpeedVariant = 1
     ants[#ants].lastImportantDecisionTime = 1
     ants[#ants].lastTurn = 0
+    ants[#ants].hunger = 0
     ants[#ants].target = {
         x = home.x,
         y = home.y

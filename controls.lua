@@ -34,6 +34,7 @@ end
 
 local function respawn()
     clearAll()
+    _G.homeFood = 50
     local s = antSystem.settings
     -- respawn food
     _G.foodList = {}

@@ -45,6 +45,18 @@ end
 -- create the control panel
 controls.create()
 
+-- home food tracking
+_G.homeFood = 50
+
+-- health bar
+_G.healthBar = display.newGroup()
+_G.healthBarBg = display.newRoundedRect(_G.healthBar, display.screenOriginX + 2, display.screenOriginY + display.actualContentHeight - 10, display.actualContentWidth - 4, 8, 4)
+_G.healthBarBg:setFillColor(0.2, 0.1, 0.1)
+_G.healthBarFg = display.newRoundedRect(_G.healthBar, display.screenOriginX + 2, display.screenOriginY + display.actualContentHeight - 10, display.actualContentWidth - 4, 8, 4)
+_G.healthBarFg:setFillColor(0.1, 0.3, 0.1)
+_G.healthBarFg.anchorX = 0
+_G.healthBarFg.x = display.screenOriginX + 2
+
 local mouse = {
     x = 0,
     y = 0
@@ -189,6 +201,7 @@ local update = function()
             if (distance <= home.path.radius) then
                 antSystem.ants[i].carrying.carrier = nil
                 antSystem.ants[i].carrying = nil
+                _G.homeFood = _G.homeFood + 1
             end
             -- drop home-bound pheromone
             if (tickCount % 4 == 0) then
@@ -238,6 +251,67 @@ local update = function()
             end
             _G.pheromoneSweepIdx = idx
         end
+    end
+    -- hunger, death, and food
+    local a = antSystem.ants[i]
+    if (not a.carrying) then
+        local distToHome = math.getDistance(a, home)
+        if (distToHome > 60) then
+            a.hunger = math.min(100, a.hunger + 0.05)
+        else
+            a.hunger = math.max(0, a.hunger - 0.1)
+        end
+    else
+        a.hunger = math.max(0, a.hunger - 0.2)
+    end
+    -- death check
+    if (a.hunger >= 100 and math.random() < 0.002) then
+        local hx, hy = home.x, home.y
+        display.remove(a)
+        table.remove(antSystem.ants, i)
+        if (_G.homeFood > 0) then
+            _G.homeFood = _G.homeFood - 1
+            antSystem.createAnt(home)
+        end
+    end
+    -- ant enters home without food
+    if (not a.carrying) then
+        local head = antSystem.getHead(a)
+        local distToHome = math.getDistance(home, head)
+        if (distToHome <= home.path.radius and a.hunger > 20 and math.random() < 0.02) then
+            _G.homeFood = math.max(0, _G.homeFood - 1)
+        end
+    end
+end
+
+-- food replenishment
+if (tickCount % 30 == 0) then
+    for attempt = 1, 2 do
+        if (#_G.foodList > 0) then
+            local src = _G.foodList[math.random(1, #_G.foodList)]
+            local fx = src.x + math.random(-30, 30)
+            local fy = src.y + math.random(-30, 30)
+            if (fx > 0 and fx < display.contentWidth and fy > 0 and fy < display.contentHeight) then
+                _G.foodList[#_G.foodList + 1] = display.newCircle(_G.backGroup, fx, fy, 2)
+                _G.foodList[#_G.foodList]:setFillColor(0.8, 0.7, 0.5)
+                _G.foodList[#_G.foodList].type = "food"
+                gridSystem.addToGrid(_G.foodList[#_G.foodList])
+            end
+        end
+    end
+end
+
+-- health bar
+if (tickCount % 10 == 0) then
+    local hungry = 0
+    for j = 1, #antSystem.ants do
+        if (antSystem.ants[j].hunger > 50) then hungry = hungry + 1 end
+    end
+    local total = hungry + _G.homeFood
+    if (total > 0) then
+        local ratio = _G.homeFood / total
+        _G.healthBarFg:setFillColor(1 - ratio * 0.9, ratio * 0.6, 0.1)
+        _G.healthBarFg.width = (display.actualContentWidth - 4) * ratio
     end
 end
 
