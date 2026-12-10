@@ -147,22 +147,31 @@ local update = function()
                 antSystem.ants[i].lastImportantDecisionTime = tickCount
             end
         end
-        -- keep ants in bounds
-        if (math.abs(antSystem.ants[i].x - display.contentCenterX) > display.actualContentWidth / 2) then
-            if (antSystem.ants[i].x - display.contentCenterX > display.actualContentWidth / 2) then
-                antSystem.ants[i].x = display.contentCenterX + display.actualContentWidth / 2
-            else
-                antSystem.ants[i].x = display.contentCenterX - display.actualContentWidth / 2
-            end
-        end
-        if (math.abs(antSystem.ants[i].y - display.contentCenterY) > display.actualContentHeight / 2) then
-            if (antSystem.ants[i].y - display.contentCenterY > display.actualContentHeight / 2) then
-                antSystem.ants[i].y = display.contentCenterY + display.actualContentHeight / 2
-            else
-                antSystem.ants[i].y = display.contentCenterY - display.actualContentHeight / 2
-            end
-        end
         antSystem.moveTowardTarget(antSystem.ants[i])
+        -- slide along walls instead of pushing into them
+        local minX = display.contentCenterX - display.actualContentWidth / 2
+        local maxX = display.contentCenterX + display.actualContentWidth / 2
+        local minY = display.contentCenterY - display.actualContentHeight / 2
+        local maxY = display.contentCenterY + display.actualContentHeight / 2
+        local hitWall = false
+        if (antSystem.ants[i].x < minX) then
+            antSystem.ants[i].x = minX
+            antSystem.ants[i].rotation = 0
+            hitWall = true
+        elseif (antSystem.ants[i].x > maxX) then
+            antSystem.ants[i].x = maxX
+            antSystem.ants[i].rotation = 180
+            hitWall = true
+        end
+        if (antSystem.ants[i].y < minY) then
+            antSystem.ants[i].y = minY
+            antSystem.ants[i].rotation = 90
+            hitWall = true
+        elseif (antSystem.ants[i].y > maxY) then
+            antSystem.ants[i].y = maxY
+            antSystem.ants[i].rotation = 270
+            hitWall = true
+        end
         -- pick up food if close enough
         if (antSystem.ants[i].target and antSystem.ants[i].target.object and antSystem.ants[i].target.object.type ==
             "food" and antSystem.ants[i].target.object.carrier == nil) then
