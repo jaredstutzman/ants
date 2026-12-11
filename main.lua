@@ -256,40 +256,38 @@ local update = function()
             end
             _G.pheromoneSweepIdx = idx
         end
-    end
-    -- hunger, death, and food
-    local a = antSystem.ants[i]
-    if (a) then
-        if (not a.carrying) then
-            local distToHome = math.getDistance(a, home)
-            if (distToHome > 30) then
-                a.hunger = math.min(100, a.hunger + 0.5)
-            else
-                a.hunger = math.max(0, a.hunger - 0.3)
-            end
-        else
-            a.hunger = math.max(0, a.hunger - 0.8)
-        end
-        -- death check
-        if (a.hunger >= 100 and math.random() < 0.002) then
-            display.remove(a)
-            table.remove(antSystem.ants, i)
-            if (_G.homeFood > 0) then
-                _G.homeFood = _G.homeFood - 1
-                antSystem.createAnt(home)
-            end
-        else
-            -- ant enters home without food (only if not dead)
+        -- hunger, death, and food (per ant)
+        local a = antSystem.ants[i]
+        if (a) then
             if (not a.carrying) then
-                local head = antSystem.getHead(a)
-                local distToHome = math.getDistance(home, head)
-                if (distToHome <= home.path.radius and a.hunger > 20 and math.random() < 0.02) then
-                    _G.homeFood = math.max(0, _G.homeFood - 1)
+                local distToHome = math.getDistance(a, home)
+                if (distToHome > 30) then
+                    a.hunger = math.min(100, a.hunger + 0.5)
+                else
+                    a.hunger = math.max(0, a.hunger - 0.3)
+                end
+            else
+                a.hunger = math.max(0, a.hunger - 0.8)
+            end
+            -- death check
+            if (a.hunger >= 100 and math.random() < 0.002) then
+                display.remove(a)
+                table.remove(antSystem.ants, i)
+                if (_G.homeFood > 0) then
+                    _G.homeFood = _G.homeFood - 1
+                    antSystem.createAnt(home)
+                end
+            else
+                if (not a.carrying) then
+                    local head = antSystem.getHead(a)
+                    local distToHome = math.getDistance(home, head)
+                    if (distToHome <= home.path.radius and a.hunger > 20 and math.random() < 0.02) then
+                        _G.homeFood = math.max(0, _G.homeFood - 1)
+                    end
                 end
             end
         end
     end
-end
 
 -- food replenishment
 if (tickCount % 30 == 0) then
@@ -321,6 +319,7 @@ if (tickCount % 10 == 0) then
         _G.healthBarFg.xScale = ratio
     end
     _G.healthBarLabel.text = tostring(hungry) .. " / " .. tostring(_G.homeFood)
+    end
 end
 
 local mouse = function(event)
