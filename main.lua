@@ -304,22 +304,21 @@ if (tickCount % 30 == 0) then
             end
         end
     end
+    -- health bar update
+    if (tickCount % 10 == 0) then
+        local hungry = 0
+        for j = 1, #antSystem.ants do
+            if (antSystem.ants[j].hunger > 50) then hungry = hungry + 1 end
+        end
+        local total = hungry + _G.homeFood
+        if (total > 0) then
+            local ratio = _G.homeFood / total
+            _G.healthBarFg:setFillColor(1 - ratio * 0.9, ratio * 0.6, 0.1)
+            _G.healthBarFg.xScale = ratio
+        end
+        _G.healthBarLabel.text = tostring(hungry) .. " / " .. tostring(_G.homeFood)
+    end
 end
-
--- health bar
-if (tickCount % 10 == 0) then
-    local hungry = 0
-    for j = 1, #antSystem.ants do
-        if (antSystem.ants[j].hunger > 50) then hungry = hungry + 1 end
-    end
-    local total = hungry + _G.homeFood
-    if (total > 0) then
-        local ratio = _G.homeFood / total
-        _G.healthBarFg:setFillColor(1 - ratio * 0.9, ratio * 0.6, 0.1)
-        _G.healthBarFg.xScale = ratio
-    end
-    _G.healthBarLabel.text = tostring(hungry) .. " / " .. tostring(_G.homeFood)
-    end
 end
 
 local mouse = function(event)
